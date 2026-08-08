@@ -14,6 +14,9 @@ the Jiaozi Protocol.
 - **`implementations.json`** — verified implementations registry. Want in? Open a
   PR adding your deployment; CI runs the conformance tester against it and the
   result is the verdict. Listed entries are re-tested daily.
+- **`GOVERNANCE.md`** — how decisions are made (single-editor stage, stated
+  honestly), versioning discipline, and the neutrality roadmap with concrete
+  triggers.
 - **`generate-test-vectors.mjs`** — regenerates the vectors from the reference
   implementation. It is maintained inside the reference monorepo
   (`standards/status-v1/` of the Jiaozi Cert codebase) where `gdid-core` is
