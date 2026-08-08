@@ -32,22 +32,25 @@ jobs:
       - name: create weekly issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUMMARY: ${{ steps.conf.outputs.summary }}
+          CONF_RC: ${{ steps.conf.outputs.rc }}
         run: |
           WEEK=$(date -u +%G-W%V)
-          STATUS=$([ "${{ steps.conf.outputs.rc }}" = "0" ] && echo "PASSING" || echo "FAILING — needs attention")
+          if [ "$CONF_RC" = "0" ]; then STATUS="PASSING"; else STATUS="FAILING — needs attention"; fi
           STARS=$(gh api "repos/${GITHUB_REPOSITORY}" --jq .stargazers_count)
           OPEN=$(gh api "repos/${GITHUB_REPOSITORY}" --jq .open_issues_count)
           IMPLS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('implementations.json','utf8')).implementations.length)")
-          gh issue create \
-            --title "Weekly report ${WEEK}" \
-            --label report \
-            --body "**Reference deployment conformance:** ${STATUS}
-
-\`\`\`
-${{ steps.conf.outputs.summary }}
-\`\`\`
-
-**Registry:** ${IMPLS} verified implementation(s)
-**Stars:** ${STARS} · **Open issues/PRs:** ${OPEN}
-
-_Auto-generated every Monday. If conformance is failing, that is the week's top priority._"
+          {
+            echo "**Reference deployment conformance:** ${STATUS}"
+            echo ""
+            echo '```'
+            echo "${SUMMARY}"
+            echo '```'
+            echo ""
+            echo "**Registry:** ${IMPLS} verified implementation(s)"
+            echo "**Stars:** ${STARS} · **Open issues/PRs:** ${OPEN}"
+            echo ""
+            echo "_Auto-generated every Monday. If conformance is failing, that is the week's top priority._"
+          } > body.md
+          gh label create report --description "Automated weekly report" --color 0E8A16 2>/dev/null || true
+          gh issue create --title "Weekly report ${WEEK}" --label report --body-file body.md
